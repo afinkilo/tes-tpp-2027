@@ -359,19 +359,28 @@
         }
 
         /* ---------- Password gate ---------- */
-        var PASSWORD = 'nuun1991';
+        var PASSWORD_HASH = 'efa09c0b46b07d6d50bd574831f452cd297fc7077834c4a14ae254550c305143';
+        function sha256Hex(text) {
+          return crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)).then(function (buf) {
+            return Array.prototype.map.call(new Uint8Array(buf), function (b) {
+              return ('0' + b.toString(16)).slice(-2);
+            }).join('');
+          });
+        }
         $('lock-form').addEventListener('submit', function (ev) {
           ev.preventDefault();
           var val = $('lock-input').value;
-          if (val === PASSWORD) {
-            $('lock-error').classList.remove('show');
-            $('view-lock').classList.add('hidden');
-            show('home');
-          } else {
-            $('lock-error').classList.add('show');
-            $('lock-input').select();
-            $('lock-input').focus();
-          }
+          sha256Hex(val).then(function (hash) {
+            if (hash === PASSWORD_HASH) {
+              $('lock-error').classList.remove('show');
+              $('view-lock').classList.add('hidden');
+              show('home');
+            } else {
+              $('lock-error').classList.add('show');
+              $('lock-input').select();
+              $('lock-input').focus();
+            }
+          });
         });
         $('lock-input').focus();
 
